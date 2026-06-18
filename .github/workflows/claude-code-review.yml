@@ -35,8 +35,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
-          persist-credentials: false   # il job commenta soltanto, non fa push git
+          # fetch-depth: 0 -> la action fa `git fetch` del branch della PR per
+          # calcolare il diff; serve la storia completa e le credenziali
+          # persistite (NON usare persist-credentials: false, romperebbe il
+          # fetch sui repo privati).
+          fetch-depth: 0
 
       - name: Run Claude Code Review
         uses: anthropics/claude-code-action@v1
