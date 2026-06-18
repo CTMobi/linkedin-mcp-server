@@ -12,16 +12,15 @@ concurrency:
 
 jobs:
   claude-review:
-    # Solo team interno E solo PR dallo STESSO repo: sui fork esterni il
-    # workflow `pull_request` non riceve i secret e il GITHUB_TOKEN è
-    # read-only, quindi il job fallirebbe. NB: non usiamo `head.repo.fork`
-    # perché questo repo è esso stesso un fork (sarebbe sempre true); il
-    # confronto sul full_name distingue le PR interne da quelle da fork.
-    if: |
-      (github.event.pull_request.author_association == 'OWNER' ||
-       github.event.pull_request.author_association == 'MEMBER' ||
-       github.event.pull_request.author_association == 'COLLABORATOR') &&
-      github.event.pull_request.head.repo.full_name == github.repository
+    # Gira solo per PR dallo STESSO repo (non da fork esterni): un branch nel
+    # repo può crearlo solo chi ha permessi di push (team interno), mentre i
+    # contributor esterni devono forkare, e sui fork il workflow `pull_request`
+    # non riceve i secret. NB1: non usiamo `head.repo.fork` perché questo repo è
+    # esso stesso un fork (sarebbe sempre true). NB2: non filtriamo su
+    # `author_association` perché i membri con iscrizione all'org PRIVATA
+    # risultano `CONTRIBUTOR` (non `MEMBER`) nel payload dell'evento e
+    # verrebbero erroneamente esclusi.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     # Una review non deve superare ~15 min: evita che un run bloccato
     # (rete/quota/bug dell'action) consumi minuti runner fino al default di 6h.
